@@ -111,6 +111,9 @@ h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:34px 0 1
 .iconbox img{width:96px;height:96px;border-radius:22px;flex-shrink:0;box-shadow:0 4px 14px rgba(34,30,38,.18)}
 .iconbox b{display:block;margin-bottom:3px}
 .iconbox span{font-size:.88rem}
+.tabs{display:flex;gap:4px;margin:0 0 22px;background:var(--sunk);padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:none;padding:10px 6px;border-radius:9px;font-weight:700;color:var(--muted);font-size:.9rem;font-family:inherit;cursor:pointer}
+.tabs button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(34,30,38,.1)}
 </style>
 </head>
 <body>
@@ -119,6 +122,11 @@ h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:34px 0 1
   <div class="eyebrow">Passo a passo · pelo celular · cerca de 5 minutos</div>
   <h1>Como instalar o <i>Gráfico MOB</i> no Claude</h1>
   <p class="lead">Ao final, você terá o seu próprio gráfico do Método Billings dentro do app Claude, com os registros salvos na sua conta e visíveis só para você.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="instalar" class="on">Instalar</button>
+    <button role="tab" data-tab="atualizar">Já tenho · Atualizar</button>
+  </div>
+  <div id="tabInstalar">
   <div class="journey" aria-label="Resumo dos passos" style="grid-template-columns:repeat(3,1fr)">
     <div><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>1 · Baixar o app</div>
     <div><svg viewBox="0 0 24 24"><path d="M20 11.5l-7.6 7.6a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg>2 · Anexar a skill</div>
@@ -226,6 +234,67 @@ h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:34px 0 1
     <label class="check"><input type="checkbox" data-step="s3"> Meu gráfico abriu</label>
   </section>
 
+  </div>
+
+  <div id="tabAtualizar" hidden>
+    <div class="need">
+      <b class="t">Versão de dezembro de 2026 · novidades</b>
+      <ul>
+        <li><b>Contagem 1, 2, 3 e 4</b> depois do ápice, com o número no cantinho do selo.</li>
+        <li><b>Escolher o selo</b> tocando nos quadradinhos, e um botão para ligar ou desligar o preenchimento automático.</li>
+        <li><b>Suas palavras:</b> crie suas sensações e tipos de muco (ex.: “muco elástico”) em Perfil → Opções de registro.</li>
+        <li>Novas opções <b>Leitoso</b> e <b>Giz</b>.</li>
+        <li><b>Lembrete no app Claude</b> todo dia, no horário que você escolher.</li>
+        <li><b>Widget</b> na tela inicial do celular (Android).</li>
+      </ul>
+      <!--DL-->
+    </div>
+    <p class="lead" style="margin-top:4px">Seus registros <b>não se perdem</b> na atualização. Eles ficam guardados à parte, na sua conta.</p>
+
+    <section class="step" id="u1">
+      <div class="step-h"><div class="num">1</div><div><h2>Atualizar a skill</h2><div class="time">1 minuto</div></div></div>
+      <div class="ill">
+        <figure><div class="scr">
+          <div class="file" style="margin-left:auto;width:fit-content"><i>ZIP</i>2-grafico-mob.zip</div>
+          <div class="bub hl"><span class="tap">escreva</span>Atualize esta skill na minha conta</div>
+          <div class="reply">Pronto, atualizei a skill do Gráfico MOB.</div>
+          <div class="card"><div class="ct">grafico-mob</div><div class="sm">Skill</div><div class="mb pl hl" style="margin:6px 0 0"><span class="tap">toque aqui</span>Salvar skill</div></div></div>
+          <figcaption>Anexe o arquivo novo numa conversa nova e peça para atualizar.</figcaption></figure>
+      </div>
+      <ol class="do">
+        <li>Baixe o arquivo novo <span class="k">2-grafico-mob.zip</span>. Não descompacte.</li>
+        <li>No app Claude, toque em <span class="k">Nova conversa</span> → <span class="k">+</span> → <span class="k">Arquivos</span> e escolha o arquivo novo, na pasta <b>Downloads</b>.</li>
+        <li>Escreva <span class="say">Atualize esta skill na minha conta</span> e envie.</li>
+        <li>Se aparecer o botão para salvar a skill, toque nele.</li>
+      </ol>
+    </section>
+
+    <section class="step" id="u2">
+      <div class="step-h"><div class="num">2</div><div><h2>Atualizar o seu gráfico</h2><div class="time">1 minuto</div></div></div>
+      <div class="ill">
+        <figure><div class="scr"><div class="mb" style="text-align:left">+ Nova conversa</div>
+          <div class="bub hl"><span class="tap">escreva</span>Atualize meu gráfico MOB</div>
+          <div class="reply">Atualizei o seu gráfico. Seus registros continuam lá.</div>
+          <div class="card"><div class="ct">MOB</div><div class="mini"><span class="r">●</span><span class="g">|</span><span class="y">=</span><span class="w">O</span></div><div class="mb pl" style="margin:4px 0 0">Abrir</div></div></div>
+          <figcaption>O mesmo gráfico, com as novidades.</figcaption></figure>
+      </div>
+      <ol class="do">
+        <li>Abra uma <span class="k">Nova conversa</span>.</li>
+        <li>Escreva <span class="say">Atualize meu gráfico MOB</span> e envie.</li>
+        <li>Abra o gráfico. Se ainda aparecer a versão antiga, feche e abra de novo.</li>
+      </ol>
+      <div class="warn"><b>Importante:</b> peça para <b>atualizar</b>, e não para criar um novo. Assim o Claude mantém o mesmo gráfico e todos os seus registros.</div>
+    </section>
+
+    <section class="step" id="u3">
+      <div class="step-h"><div class="num">+</div><div><h2>Novidades opcionais</h2><div class="time">pelo app Claude</div></div></div>
+      <ol class="do">
+        <li><b>Lembrete diário:</b> numa conversa nova, escreva <span class="say">Quero um lembrete diário para registrar meu gráfico MOB</span> e diga o horário.</li>
+        <li><b>Widget na tela inicial</b> (Android): escreva <span class="say">Quero o widget do meu gráfico MOB</span>. Ele lembra de registrar e abre o gráfico com um toque.</li>
+      </ol>
+    </section>
+  </div>
+
   <h3>No dia a dia</h3>
   <details open><summary>Como abrir o gráfico de novo</summary><div class="bd">
     Abra o app Claude, numa conversa nova escreva <b>“abra meu gráfico MOB”</b>. O Claude abre o mesmo gráfico, com todos os seus registros. <b>Não peça para “criar um novo”</b>, senão você fica com dois gráficos separados.
@@ -235,6 +304,9 @@ h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:34px 0 1
   </div></details>
   <details><summary>Lembrete diário</summary><div class="bd">
     No gráfico, vá em <b>Perfil → Lembretes</b> e toque em <b>Lembrete diário</b>. Ele abre o Google Agenda com o lembrete pronto, no horário que você escolheu no cadastro. Toque em <b>Salvar</b> na agenda.
+  </div></details>
+  <details><summary>Widget na tela inicial (Android)</summary><div class="bd">
+    No app Claude, numa conversa nova, escreva <b>“Quero o widget do meu gráfico MOB”</b>. Ele cria um quadrinho na tela inicial que lembra de registrar e abre o seu gráfico com um toque. Ele não mostra os seus registros, que continuam privados no gráfico.
   </div></details>
   <details><summary>Atalho na tela inicial (opcional)</summary><div class="bd">
     Peça ao Claude <b>“me passe o link do meu gráfico MOB”</b> e abra o link no <b>Chrome</b> (Android): <span class="k">⋮</span> → <span class="k">Adicionar à tela inicial</span>. No iPhone, abra no <b>Safari</b>: <span class="k">Compartilhar</span> → <span class="k">Adicionar à Tela de Início</span>. O ícone fica com o símbolo de lápis.
@@ -260,6 +332,14 @@ h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:34px 0 1
   <p class="foot">Este app é um caderno de registro. O aprendizado do Método de Ovulação Billings é feito com uma instrutora credenciada, e as orientações dela prevalecem.</p>
 </div>
 <script>
+(function(){
+  const tabs=[...document.querySelectorAll(".tabs button")];
+  function show(t){tabs.forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+    document.getElementById("tabInstalar").hidden=t!=="instalar";document.getElementById("tabAtualizar").hidden=t!=="atualizar"}
+  tabs.forEach(b=>b.onclick=()=>{show(b.dataset.tab);try{history.replaceState(null,"","#"+b.dataset.tab)}catch(e){}});
+  show(location.hash==="#atualizar"?"atualizar":"instalar");
+  window.addEventListener("hashchange",()=>show(location.hash==="#atualizar"?"atualizar":"instalar"));
+})();
 (function(){
   const boxes=[...document.querySelectorAll("[data-step]")],N=boxes.length;
   let saved={};try{saved=JSON.parse(localStorage.getItem("mob-guia2")||"{}")}catch(e){}

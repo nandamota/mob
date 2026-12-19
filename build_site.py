@@ -33,6 +33,9 @@ rep('''      <li>O arquivo <span class="k">2-grafico-mob.zip</span>, que veio ju
       Baixar a skill (grafico-mob.zip)</a>
     <p class="dlhint">No celular, o arquivo vai para a pasta <b>Downloads</b> (no iPhone, app <b>Arquivos → Downloads</b>).</p>
     <ul style="display:none">''')
+rep('<!--DL-->', '''<a class="btn dl" href="grafico-mob.zip" download>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      Baixar a skill nova (grafico-mob.zip)</a>''')
 rep('2-grafico-mob.zip', 'grafico-mob.zip', 1)
 rep('Se você descompactou sem querer, baixe o kit de novo.', 'Se você descompactou sem querer, baixe o arquivo de novo nesta página.')
 rep('<i>HTML</i>1-COMECE-AQUI.html', '<i>PDF</i>outro-arquivo.pdf')

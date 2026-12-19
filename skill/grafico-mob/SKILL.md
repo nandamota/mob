@@ -38,6 +38,16 @@ Logo depois de criar o gráfico (e sempre que ela pedir um lembrete), ofereça u
 3. Se essa ferramenta **não existir** na conta dela, diga com clareza que o lembrete pelo app Claude não está disponível na conta dela e ofereça a alternativa: no app do gráfico, **Perfil → Lembretes → Lembrete diário**, que cria o lembrete no Google Agenda.
 4. Nunca diga que o lembrete foi criado sem que a ferramenta tenha confirmado.
 
+### Widget na tela inicial (opcional)
+Se ela pedir um widget do gráfico (ou se você tiver uma ferramenta/skill para criar widgets da tela inicial do app Claude e ela quiser), crie um **widget simples**:
+- Ele **não lê os registros**: eles ficam privados dentro do gráfico. Não tente ler nem mostrar dados do ciclo.
+- Conteúdo: o selo **MOB** (quadrado roxo #6B3F6E com as letras MOB em branco), o texto **"Hora de registrar seu gráfico"**, a data de hoje, e um botão **"Abrir gráfico"** que abre o link do gráfico dela (o link do artifact "MOB").
+- Fundo claro #F7F6F8, texto #221E26, destaque #6B3F6E.
+- Se não houver como criar widget na conta ou no aparelho dela, diga isso com clareza e sugira o atalho na tela inicial (Chrome → ⋮ → "Adicionar à tela inicial").
+
+### Se ela pedir para atualizar a skill
+Quando ela anexar um arquivo novo da skill e pedir para atualizar, salve a nova versão no lugar da antiga. Depois sugira: *"Agora peça 'Atualize meu gráfico MOB' numa conversa nova"*. Os registros não se perdem.
+
 ### Se a ferramenta `Artifact` não existir (chat comum)
 Crie um artifact HTML com o conteúdo de `assets/app.html`. Nesse modo os registros ficam salvos **só no navegador/aparelho** em que ela usar. Avise com clareza que ela deve usar sempre o mesmo aparelho e fazer de vez em quando **Perfil → Salvar cópia**.
 
