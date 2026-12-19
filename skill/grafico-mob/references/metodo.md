@@ -17,7 +17,7 @@ Resumo para consulta. O aprendizado do método é feito com uma instrutora crede
 | Amarelo com = | fluxo infértil sem mudança (PBI) e pós-ovulação |
 | Branco com O | dia fértil |
 | X | ápice: último dia da sensação mais fértil |
-| 1, 2, 3 | dias contados após o ápice (o app conta sozinho) |
+| 1, 2, 3, 4 | dias contados após o ápice; o app conta sozinho e mostra o número no cantinho do selo |
 | R (vermelho, coluna Regra) | dia com relação |
 | LS (coluna Regra) | líquido seminal: umidade no dia seguinte à relação, que não deve ser confundida com muco (confirmar com a instrutora) |
 
@@ -27,7 +27,7 @@ Sugestão automática do app: sangramento → vermelho; escorregadia, claro ou c
 Padrão que se repete igual, dia após dia, nos dias inférteis antes da ovulação: secura (verde) ou secreção que não muda (amarelo). Qualquer mudança nesse padrão é sinal de possível fertilidade. Reconhecer o próprio PBI leva alguns ciclos.
 
 ## Ápice
-Último dia da sensação mais fértil (escorregadia, lubrificada). Só é reconhecido **no dia seguinte**, quando a sensação muda: volta-se ao dia anterior e marca-se X. Depois contam-se 1, 2, 3.
+Último dia da sensação mais fértil (escorregadia, lubrificada). Só é reconhecido **no dia seguinte**, quando a sensação muda: volta-se ao dia anterior e marca-se X. Depois contam-se 1, 2, 3 e 4 (na Regra 4, o retorno é na manhã do 4º dia).
 
 ## As 4 regras (como ensinadas na folha da usuária)
 - **Regra 01:** evitar relação sexual em dias de forte sangramento.

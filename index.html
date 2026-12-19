@@ -168,6 +168,13 @@ details.adj[open] summary::after{content:" –"}
 .rec .grow{font-size:.86rem}
 .rec .grow small{display:block;color:var(--muted);font-size:.72rem}
 .editing-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.84rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{border:1px solid var(--line-strong);background:var(--surface);border-radius:11px;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);font-weight:600;line-height:1.2;text-align:center}
+.tile .st{width:30px;height:30px;font-size:1rem}
+.tile.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.opt-grp{margin-bottom:14px}
+.opt-grp .chip.off{opacity:.45;text-decoration:line-through}
+.chip .x{margin-left:6px;opacity:.7}
 /* selos */
 .st{width:24px;height:24px;border-radius:5px;border:1px solid rgba(0,0,0,.14);display:inline-flex;align-items:center;justify-content:center;
   font-weight:800;font-size:.86rem;line-height:1;color:var(--s-ink);position:relative;vertical-align:middle;font-family:var(--f-body)}
@@ -179,6 +186,7 @@ details.adj[open] summary::after{content:" –"}
 .st.dots{color:#2a1a1a;letter-spacing:-1px}
 .st.apx{box-shadow:0 0 0 2px var(--accent)}
 .st.empty{background:transparent;border:1px dashed var(--line-strong)}
+.st .cnt{position:absolute;top:-6px;right:-7px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:.58rem;font-weight:800;line-height:14px;font-family:var(--f-body);box-shadow:0 0 0 1.5px var(--surface)}
 
 /* folha (gráfico) */
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -332,6 +340,7 @@ h3.sec{font-family:var(--f-display);font-weight:400;font-size:1.25rem;margin:22p
 .pg .folha th.ch .cn{font-size:15px}
 .pg .folha th.ch .cl{max-width:none;font-size:9px}
 .pg .st{width:17px;height:17px;font-size:10px;border-radius:4px}
+.pg .st .cnt{font-size:7px;min-width:10px;height:10px;line-height:10px;top:-4px;right:-5px;padding:0 2px}
 .pg .rg .pk{font-size:12px}
 .pg .legend{font-size:9px;margin-top:8px;gap:4px 12px}
 .pg .legend .st{width:12px;height:12px;font-size:7px}
@@ -391,6 +400,13 @@ h3.sec{font-family:var(--f-display);font-weight:400;font-size:1.25rem;margin:22p
         <div class="txt"><b id="pvTitle">—</b><span id="pvDesc"></span></div>
       </div>
 
+      <div class="row" style="justify-content:space-between;align-items:center;margin:18px 0 8px">
+        <div class="lbl" style="margin:0">Selo <em>· toque para escolher</em></div>
+        <button class="chip sm" id="autoSelo">Automático</button>
+      </div>
+      <div class="tiles" id="gSelo"></div>
+      <div class="hint" id="autoHint"></div>
+
       <div class="lbl">Marcar</div>
       <div class="marks">
         <button class="mark" id="mkNovo"><b>1º</b>dia do ciclo</button>
@@ -404,10 +420,7 @@ h3.sec{font-family:var(--f-display);font-weight:400;font-size:1.25rem;margin:22p
       <div class="rule-leg" id="ruleLeg"></div>
 
       <details class="adj">
-        <summary>Ajustar selo e descrição</summary>
-        <div class="lbl">Cor</div><div class="chips" id="gCor"></div>
-        <div class="lbl">Símbolo</div><div class="chips" id="gSym"></div>
-        <div class="lbl">Fértil (O)</div><div class="chips" id="gFert"></div>
+        <summary>Ajustar descrição</summary>
         <div class="lbl">Descrição <em>· gerada automaticamente, pode editar (ex.: ++molhada / claro)</em></div>
         <input class="in" id="fDesc" placeholder="Seca / nada vejo">
       </details>
@@ -477,6 +490,10 @@ h3.sec{font-family:var(--f-display);font-weight:400;font-size:1.25rem;margin:22p
     <div class="panel">
       <div class="lbl">Aparência</div>
       <div class="chips" id="themeSeg"></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">Opções de registro</div>
+      <div id="optsPanel"></div>
     </div>
     <div class="panel">
       <div class="lbl">Lembretes</div>
@@ -599,11 +616,11 @@ const RULES=[
 /* ═══════════ ESTADO ═══════════ */
 const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==="function");
 const LS_KEY="mob_v2";
-const DEF_PROFILE={nome:"",idade:"",objetivo:"",filhos:"",qtdFilhos:"",situacao:"",instrutora:"",instrContato:"",diaAcomp:"",horaAcomp:"",lembrete:false,horaLembrete:"21:00"};
-function fresh(){return{v:3,onboarded:false,profile:{...DEF_PROFILE},starts:[],days:{},duvidas:[],orient:[],customSint:[],labels:{},prefs:{cols:3,view:"folha",desc:null,theme:"claro"},lastNotif:"",updated:0}}
+const DEF_PROFILE={nome:"",idade:"",objetivo:"",filhos:"",qtdFilhos:"",situacao:"",instrutora:"",instrContato:"",diaAcomp:"",horaAcomp:"",lembrete:false,horaLembrete:"21:00",opcoes:"Prontas"};
+function fresh(){return{v:3,onboarded:false,profile:{...DEF_PROFILE},starts:[],days:{},duvidas:[],orient:[],customSint:[],customSinto:[],customVejo:[],hidden:{sinto:[],vejo:[],sint:[]},labels:{},prefs:{cols:3,view:"folha",desc:null,theme:"claro",autoSelo:true},lastNotif:"",updated:0}}
 function normalize(o){
   const f=fresh();o=o||{};
-  const n={...f,...o,profile:{...f.profile,...(o.profile||{})},labels:{...(o.labels||{})},prefs:{...f.prefs,...(o.prefs||{})}};
+  const n={...f,...o,profile:{...f.profile,...(o.profile||{})},labels:{...(o.labels||{})},prefs:{...f.prefs,...(o.prefs||{})},hidden:{...f.hidden,...(o.hidden||{})}};
   if(o.rows&&!o.prefs)n.prefs.cols=o.rows;delete n.rows;delete n.years;
   for(const d of Object.values(n.days)){if(d.sang==="Manchas/borra")d.sang="Mancha/borra";if(d.vejo==="Leitoso")d.vejo="Muco branco"}
   return n;
@@ -721,14 +738,15 @@ function getCycles(){
   });
 }
 function cycleOf(date,cyc=getCycles()){let r=null;for(const c of cyc)if(c.start<=date)r=c;return r}
-function postLabel(c,date){if(!c||!c.apex)return"";const k=diffDays(c.apex,date);return k===0?"X":(k>=1&&k<=3?String(k):"")}
+function postLabel(c,date){if(!c||!c.apex)return"";const k=diffDays(c.apex,date);return k===0?"X":(k>=1&&k<=4?String(k):"")}
 const isBleed=d=>d&&(d.sang==="Menstruação"||d.sang==="Sangramento");
 
 /* ═══════════ SELO ═══════════ */
 function stampHTML(d,opts={}){
   if(!d)return'<span class="st empty"></span>';
   const cls=["st",d.cor||"none"];if(d.sym==="borra")cls.push("dots");if(opts.apex)cls.push("apx");
-  return'<span class="'+cls.join(" ")+'">'+symCh(d.sym)+(d.fert?"O":"")+'</span>';
+  const cnt=/^[1-4]$/.test(opts.lab||"")?'<span class="cnt">'+opts.lab+'</span>':"";
+  return'<span class="'+cls.join(" ")+'">'+symCh(d.sym)+(d.fert?"O":"")+cnt+'</span>';
 }
 function regraHTML(d,lab){
   const p=[];if(d.rule)p.push('<span class="n">'+esc(d.rule)+'</span>');
@@ -738,18 +756,89 @@ function regraHTML(d,lab){
 }
 function sintHTML(d){const a=[...(d.sintomas||[]),d.nota].filter(Boolean);return a.length?'<span class="sx">'+esc(a.join(" · "))+'</span>':""}
 
+/* ═══════════ OPÇÕES (prontas e personalizadas) ═══════════ */
+const KINDS=[{k:"seco",h:"Seca · verde"},{k:"pbi",h:"Sem mudança (PBI) · amarelo"},{k:"fertil",h:"Fértil · branco com O"},{k:"",h:"Eu escolho o selo"}];
+const KIND_BUILTIN={sinto:{"Seca":"seco","Escorregadia":"fertil"},vejo:{"Nada vejo":"seco","Clara de ovo":"fertil","Claro":"fertil"}};
+const personal=()=>S.profile.opcoes==="Personalizar";
+const customOf=type=>type==="sinto"?S.customSinto:type==="vejo"?S.customVejo:S.customSint.map(n=>({n}));
+function optList(type,cur){
+  const base=type==="sinto"?SINTO:type==="vejo"?VEJO:SINTOMAS,hid=(S.hidden&&S.hidden[type])||[];
+  const l=[...base.filter(n=>!hid.includes(n)),...customOf(type).map(o=>o.n)];
+  (Array.isArray(cur)?cur:[cur]).forEach(c=>{if(c&&!l.includes(c))l.push(c)});
+  return l;
+}
+function kindOf(type,name){
+  if(!name)return null;
+  const c=customOf(type).find(o=>o.n===name);
+  if(c)return c.k;
+  return KIND_BUILTIN[type][name]||"pbi";
+}
+function optDialog(type){return new Promise(res=>{
+  let kind="pbi";const sh=$("#dlgSheet");
+  sh.innerHTML='<div class="sheet-h"><h3>'+(type==="sinto"?"Nova sensação":"Novo “o que vejo”")+'</h3></div>'
+    +'<p class="muted" style="margin-top:0">Use as palavras que você entende melhor.</p>'
+    +'<input class="in" id="dlgIn" maxlength="28" placeholder="'+(type==="sinto"?"ex.: lubrificada":"ex.: muco elástico")+'">'
+    +'<div class="lbl">Qual selo combina com essa opção?</div><div class="chips" id="dlgKinds"></div>'
+    +'<div class="sheet-foot"><button class="btn ghost" id="dlgNo">Cancelar</button><button class="btn pri" id="dlgOk">Adicionar</button></div>';
+  const draw=()=>{$("#dlgKinds").innerHTML=KINDS.map(o=>'<button class="chip sm'+(o.k===kind?" on":"")+'" data-k="'+o.k+'">'+o.h+'</button>').join("");
+    $$("#dlgKinds .chip").forEach(b=>b.onclick=()=>{kind=b.dataset.k;draw()})};
+  draw();
+  const done=v=>{$("#dlgOv").classList.remove("show");res(v)};
+  $("#dlgOk").onclick=()=>{const n=$("#dlgIn").value.trim();if(!n){toast("Escreva o nome da opção");return}done({n:n.slice(0,28),k:kind})};
+  $("#dlgNo").onclick=()=>done(null);
+  $("#dlgOv").onclick=e=>{if(e.target.id==="dlgOv")done(null)};
+  $("#dlgOv").classList.add("show");setTimeout(()=>$("#dlgIn").focus(),50);
+})}
+async function addOption(type){
+  if(type==="sint"){
+    const n=((await dialog({title:"Novo sintoma",input:"ex.: azia",ok:"Adicionar"}))||"").trim().slice(0,24);
+    if(!n)return null;if(!optList("sint").some(x=>norm(x)===norm(n))){S.customSint.push(n);save()}return n;
+  }
+  const o=await optDialog(type);if(!o)return null;
+  const hit=optList(type).find(x=>norm(x)===norm(o.n));
+  if(hit)return hit;
+  (type==="sinto"?S.customSinto:S.customVejo).push(o);save();return o.n;
+}
+function renderOpts(){
+  const box=$("#optsPanel");if(!box)return;
+  const P=personal();
+  let h='<div class="chips" style="margin-bottom:10px">'+["Prontas","Personalizar"].map(m=>'<button class="chip'+((S.profile.opcoes||"Prontas")===m?" on":"")+'" data-mode="'+m+'">'+(m==="Prontas"?"Usar as prontas":"Personalizar")+'</button>').join("")+'</div>';
+  if(!P){h+='<p class="muted" style="margin:0">Você usa as opções prontas do método. Se preferir escrever com as suas palavras (por exemplo “muco elástico” ou “lubrificada”), toque em <b>Personalizar</b>.</p>'}
+  else{
+    h+='<p class="muted" style="margin-top:0">Toque numa opção pronta para esconder ou mostrar. As que você criou têm um × para apagar.</p>';
+    [["sinto","O que sinto"],["vejo","O que vejo"],["sint","Sintomas"]].forEach(([type,t])=>{
+      const base=type==="sinto"?SINTO:type==="vejo"?VEJO:SINTOMAS,hid=S.hidden[type]||[];
+      h+='<div class="opt-grp"><div class="lbl" style="margin-top:6px">'+t+'</div><div class="chips">'
+        +base.map(n=>'<button class="chip sm'+(hid.includes(n)?" off":" on")+'" data-tg="'+type+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("")
+        +customOf(type).map(o=>'<button class="chip sm" data-del="'+type+'" data-n="'+esc(o.n)+'">'+esc(o.n)+(type!=="sint"&&o.k!==undefined?' <span class="muted" style="font-size:.7rem">· '+esc((KINDS.find(k=>k.k===o.k)||{}).h||"")+'</span>':"")+'<span class="x">×</span></button>').join("")
+        +'<button class="chip sm dash" data-add="'+type+'">+ adicionar</button></div></div>';
+    });
+  }
+  box.innerHTML=h;
+  box.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.profile.opcoes=b.dataset.mode;save();renderOpts();renderForm()});
+  box.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{const t=b.dataset.tg,n=b.dataset.n,a=S.hidden[t]||(S.hidden[t]=[]);
+    S.hidden[t]=a.includes(n)?a.filter(x=>x!==n):[...a,n];save();renderOpts();renderForm()});
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const t=b.dataset.del,n=b.dataset.n;
+    if(!await dialog({title:"Apagar opção?",text:"“"+n+"” sai da lista. Os dias já registrados com ela continuam iguais.",ok:"Apagar",danger:true}))return;
+    if(t==="sint")S.customSint=S.customSint.filter(x=>x!==n);else if(t==="sinto")S.customSinto=S.customSinto.filter(o=>o.n!==n);else S.customVejo=S.customVejo.filter(o=>o.n!==n);
+    save();renderOpts();renderForm()});
+  box.querySelectorAll("[data-add]").forEach(b=>b.onclick=async()=>{if(await addOption(b.dataset.add)){renderOpts();renderForm();toast("Opção adicionada")}});
+}
+
 /* ═══════════ SUGESTÃO AUTOMÁTICA ═══════════ */
 function suggest(f){
   if(f.sang==="Menstruação"||f.sang==="Sangramento")return{cor:"vermelho",sym:"cheia",fert:false};
   if(f.sang==="Mancha/borra")return{cor:"vermelho",sym:"borra",fert:false};
-  if(f.sinto==="Escorregadia"||f.vejo==="Clara de ovo"||f.vejo==="Claro")return{cor:"branco",sym:"",fert:true};
-  if(f.sinto==="Seca"&&(!f.vejo||f.vejo==="Nada vejo"))return{cor:"verde",sym:"traco",fert:false};
-  if(f.sinto||f.vejo)return{cor:"amarelo",sym:"igual",fert:false};
-  return null;
+  const sk=kindOf("sinto",f.sinto),vk=kindOf("vejo",f.vejo),ks=[sk,vk].filter(k=>k!==null);
+  if(!ks.length)return null;
+  if(ks.includes("fertil"))return{cor:"branco",sym:"",fert:true};
+  if(sk==="seco"&&(vk===null||vk==="seco"))return{cor:"verde",sym:"traco",fert:false};
+  if(ks.every(k=>k===""))return null;
+  return{cor:"amarelo",sym:"igual",fert:false};
 }
 function buildDesc(f){
   const a=f.sinto||"",b=f.sang==="Menstruação"||f.sang==="Sangramento"?"sangue":f.sang==="Mancha/borra"?"borra":
-    f.vejo==="Nada vejo"?"nada vejo":f.vejo?(f.vejo==="Muco branco"?"m. branco":f.vejo==="Muco giz"?"m. giz":"m. "+f.vejo.toLowerCase()):"";
+    f.vejo==="Nada vejo"?"nada vejo":f.vejo?(f.vejo==="Muco branco"?"m. branco":f.vejo==="Muco giz"?"m. giz":VEJO.includes(f.vejo)?"m. "+f.vejo.toLowerCase():f.vejo):"";
   return[a,b].filter(Boolean).join(" / ");
 }
 function stampTitle(f){
@@ -775,6 +864,8 @@ function parseVoice(txt){
   else if(/\bontem\b/.test(t)){setFormDate(addDays(todayISO(),-1));got.push("ontem")}
   if(!F.desc||F.desc===buildDesc(F))F.descEdited=false;
   const done={};
+  for(const o of S.customSinto)if(!done.sinto&&t.includes(norm(o.n))){F.sinto=o.n;done.sinto=1;got.push(o.n)}
+  for(const o of S.customVejo)if(!done.vejo&&t.includes(norm(o.n))){F.vejo=o.n;done.vejo=1;got.push(o.n)}
   for(const[k,v,re]of VOICE_MAP)if(!done[k]&&re.test(t)){F[k]=v;done[k]=1;got.push(v)}
   if(done.sang&&!done.vejo)F.vejo="";
   for(const[n,re]of SINT_MAP)if(re.test(t)&&!F.sintomas.includes(n)){F.sintomas.push(n);got.push(n)}
@@ -801,7 +892,7 @@ function setFormDate(date){
   renderForm();
 }
 function applySuggestion(){
-  if(!F.manual){const s=suggest(F);if(s)Object.assign(F,s);else{F.cor="";F.sym="";F.fert=false}}
+  if(!F.manual&&S.prefs.autoSelo!==false){const s=suggest(F);if(s)Object.assign(F,s);else{F.cor="";F.sym="";F.fert=false}}
   if(!F.descEdited){F.desc=buildDesc(F);$("#fDesc").value=F.desc}
 }
 function autoNovo(){
@@ -821,8 +912,10 @@ function renderForm(){
   const c=F.novo?null:cycleOf(F.date,cyc);
   $("#formCycle").textContent=F.novo?"Ciclo novo · dia 1":(c?"Ciclo "+c.n+" · dia "+(diffDays(c.start,F.date)+1):"");
   const pick=k=>v=>{if(!F.desc||F.desc===buildDesc(F))F.descEdited=false;F[k]=F[k]===v?"":v;F.manual=false;applySuggestion();if(k==="sang")autoNovo();renderForm()};
-  chipGroup($("#gSinto"),SINTO,v=>F.sinto===v,pick("sinto"));
-  chipGroup($("#gVejo"),VEJO,v=>F.vejo===v,pick("vejo"));
+  const P=personal(),addPick=async type=>{const n=await addOption(type);if(n)pick(type)(n);else renderForm()};
+  chipGroup($("#gSinto"),[...optList("sinto",F.sinto),...(P?[{v:"__add",h:"+ outra"}]:[])],v=>F.sinto===v,v=>v==="__add"?addPick("sinto"):pick("sinto")(v));
+  chipGroup($("#gVejo"),[...optList("vejo",F.vejo),...(P?[{v:"__add",h:"+ outro"}]:[])],v=>F.vejo===v,v=>v==="__add"?addPick("vejo"):pick("vejo")(v));
+  if(P){$("#gSinto .chip:last-child").classList.add("dash");$("#gVejo .chip:last-child").classList.add("dash")}
   chipGroup($("#gSang"),SANG,v=>F.sang===v,pick("sang"));
   $("#pvStamp").innerHTML=stampHTML(F.cor||F.sym||F.fert?F:null,{apex:F.apice});
   $("#pvTitle").textContent=stampTitle(F);
@@ -834,18 +927,22 @@ function renderForm(){
   const mh=$("#markHint");
   mh.hidden=false;
   if(F.novo&&!F.editing&&F.sang==="Menstruação"&&!S.starts.includes(F.date))mh.textContent="Marquei como 1º dia de um novo ciclo porque a menstruação começou. Desmarque se não for.";
-  else if(F.apice)mh.textContent="Ápice é o último dia da sensação mais fértil. Os 3 dias seguintes serão contados 1, 2, 3.";
+  else if(F.apice)mh.textContent="Ápice é o último dia da sensação mais fértil. Os dias seguintes serão contados 1, 2, 3 e 4, com o número no cantinho do selo.";
   else mh.hidden=true;
   const man=fn=>v=>{fn(v);F.manual=true;renderForm()};
-  chipGroup($("#gCor"),COLORS.map(c=>({v:c.id,h:'<span class="st '+c.id+'" style="width:14px;height:14px;margin-right:6px"></span>'+c.nome})),v=>F.cor===v,man(v=>F.cor=F.cor===v?"":v));
-  chipGroup($("#gSym"),SYMBOLS.map(s=>({v:s.id,h:'<b>'+s.ch+'</b>&nbsp; '+s.desc})),v=>F.sym===v,man(v=>F.sym=F.sym===v?"":v));
-  chipGroup($("#gFert"),[{v:"1",h:"Sim"},{v:"0",h:"Não"}],v=>(F.fert?"1":"0")===v,man(v=>F.fert=v==="1"));
+  const TILES=[{cor:"vermelho",sym:"cheia",fert:false,t:"Sangramento"},{cor:"vermelho",sym:"borra",fert:false,t:"Mancha / borra"},{cor:"verde",sym:"traco",fert:false,t:"Seca"},
+    {cor:"amarelo",sym:"igual",fert:false,t:"PBI · sem mudança"},{cor:"branco",sym:"",fert:true,t:"Fértil (O)"},{cor:"branco",sym:"",fert:false,t:"Branco"}];
+  const isOn=x=>F.cor===x.cor&&(F.sym||"")===x.sym&&!!F.fert===x.fert;
+  $("#gSelo").innerHTML=TILES.map((x,i)=>'<button class="tile'+(isOn(x)?" on":"")+'" data-i="'+i+'">'+stampHTML(x)+x.t+'</button>').join("");
+  $$("#gSelo .tile").forEach(b=>b.onclick=()=>{const x=TILES[+b.dataset.i];
+    if(isOn(x)){F.cor="";F.sym="";F.fert=false}else{F.cor=x.cor;F.sym=x.sym;F.fert=x.fert}F.manual=true;renderForm()});
+  const auto=S.prefs.autoSelo!==false;
+  $("#autoSelo").classList.toggle("on",auto);$("#autoSelo").textContent=auto?"Automático ligado":"Automático desligado";
+  $("#autoHint").textContent=auto?"O selo é sugerido pelo que você sente e vê. Toque em outro quadradinho para trocar.":"Você escolhe o selo tocando nos quadradinhos.";
   chipGroup($("#gRule"),["1","2","3","4","LS"].map(n=>({v:n,h:n==="LS"?"LS":"Regra "+n})),v=>F.rule===v,v=>{F.rule=F.rule===v?"":v;renderForm()});
   $("#ruleLeg").innerHTML=Object.keys(RULE_SHORT).map(n=>'<div class="'+(F.rule===n?"on":"")+'"><b>'+n+'</b><span>'+esc(ruleShort(n))+'</span></div>').join("");
-  const all=[...SINTOMAS,...S.customSint];
-  chipGroup($("#gSint"),[...all,{v:"__add",h:"+ outro"}],v=>F.sintomas.includes(v),async v=>{
-    if(v==="__add"){const n=((await dialog({title:"Novo sintoma",input:"ex.: azia",ok:"Adicionar"}))||"").trim().slice(0,24);
-      if(n){if(!all.includes(n)){S.customSint.push(n);save()}if(!F.sintomas.includes(n))F.sintomas.push(n)}}
+  chipGroup($("#gSint"),[...optList("sint",F.sintomas),{v:"__add",h:"+ outro"}],v=>F.sintomas.includes(v),async v=>{
+    if(v==="__add"){const n=await addOption("sint");if(n&&!F.sintomas.includes(n))F.sintomas.push(n)}
     else F.sintomas=F.sintomas.includes(v)?F.sintomas.filter(x=>x!==v):[...F.sintomas,v];
     renderForm();
   },"sm");
@@ -890,7 +987,7 @@ function renderTop(){
   if(na){const k=diffDays(t,na);if(k<=3)n+='<div class="notice">Acompanhamento '+(k===0?"<b>hoje</b>":k===1?"<b>amanhã</b>":"em <b>"+k+" dias</b> ("+br(na)+")")+(pend?". Você tem <b>"+pend+" dúvida"+(pend>1?"s":"")+"</b> anotada"+(pend>1?"s":"")+".":".")+'</div>'}
   $("#hojeNotices").innerHTML=n;
   let st="";
-  if(c&&c.apex){const k=diffDays(c.apex,t);st+='<div class="stat"><small>Ápice</small><b class="num">dia '+(diffDays(c.start,c.apex)+1)+(k>=1&&k<=3?" · "+k+"º após":"")+'</b></div>'}
+  if(c&&c.apex){const k=diffDays(c.apex,t);st+='<div class="stat"><small>Ápice</small><b class="num">dia '+(diffDays(c.start,c.apex)+1)+(k>=1&&k<=4?" · "+k+"º após":"")+'</b></div>'}
   const closed=cyc.filter(x=>x.closed&&!x.implicit);
   if(closed.length){st+='<div class="stat"><small>Média dos ciclos</small><b class="num">'+Math.round(closed.reduce((a,x)=>a+x.maxDay,0)/closed.length)+' dias</b></div>'}
   if(cyc.length)st+='<div class="stat"><small>Ciclos registrados</small><b class="num">'+cyc.length+'</b></div>';
@@ -898,7 +995,7 @@ function renderTop(){
   const rk=Object.keys(S.days).sort().reverse().slice(0,7);
   $("#recentPanel").hidden=!rk.length;
   $("#recent").innerHTML=rk.map(d=>{const x=S.days[d],cc=cycleOf(d,cyc),lab=postLabel(cc,d);
-    return'<div class="rec" data-date="'+d+'">'+stampHTML(x,{apex:lab==="X"})+'<div class="grow"><b class="num">'+brFull(d)+'</b> · '+esc(x.desc||"—")
+    return'<div class="rec" data-date="'+d+'">'+stampHTML(x,{apex:lab==="X",lab})+'<div class="grow"><b class="num">'+brFull(d)+'</b> · '+esc(x.desc||"—")
       +'<small>'+[cc?"Ciclo "+cc.n+", dia "+(diffDays(cc.start,d)+1):"",x.rule?(x.rule==="LS"?"LS":"Regra "+x.rule):"",x.rel?"R":"",(x.sintomas||[]).join(", ")].filter(Boolean).map(esc).join(" · ")+'</small></div><span class="btn ghost sm">Editar</span></div>'}).join("");
   $$("#recent .rec").forEach(el=>el.onclick=()=>{setFormDate(el.dataset.date);window.scrollTo(0,0)});
 }
@@ -926,7 +1023,7 @@ function folhaHTML(rows,o={}){
       const date=addDays(c.start,i-1);
       if(i>c.maxDay||date<from||date>to){h+='<td class="g off"></td><td class="off"></td>'+(desc?'<td class="off"></td>':"")+'<td class="off"></td>';return}
       const d=get(date),lab=d?postLabel(c,date):"",dd=' data-date="'+date+'"';
-      h+='<td class="g sel'+(date===t?" today":"")+'"'+dd+'>'+stampHTML(d,{apex:lab==="X"})+'</td>'
+      h+='<td class="g sel'+(date===t?" today":"")+'"'+dd+'>'+stampHTML(d,{apex:lab==="X",lab})+'</td>'
         +'<td class="dt"'+dd+'>'+date.slice(8,10)+'<small>/'+date.slice(5,7)+'</small></td>'
         +(desc?'<td class="dsc"'+dd+'>'+(d?esc(d.desc||"")+sintHTML(d):"")+'</td>':"")
         +'<td class="rg"'+dd+'>'+(d?regraHTML(d,lab):"")+'</td>';
@@ -945,7 +1042,7 @@ function faixaHTML(rows){
     for(let i=1;i<=maxD;i++){
       const date=addDays(c.start,i-1);if(i>c.maxDay){h+='<td class="off"></td>';continue}
       const d=S.days[date],lab=d?postLabel(c,date):"";
-      h+='<td><div class="fx'+(date===t?" today":"")+'" data-date="'+date+'"><span class="l">'+lab+'</span>'+stampHTML(d,{apex:lab==="X"})
+      h+='<td><div class="fx'+(date===t?" today":"")+'" data-date="'+date+'"><span class="l">'+lab+'</span>'+stampHTML(d,{apex:lab==="X",lab})
         +'<span class="m">'+(d?(d.rel?"R":"")+(d.rule&&d.rule.length<3?'<span style="color:var(--ink)">'+esc(d.rule)+'</span>':""):"")+'</span><span class="d num">'+date.slice(8,10)+'</span></div></td>';
     }
     h+='</tr>';
@@ -986,7 +1083,7 @@ function renderChart(){
 function legendHTML(){
   return COLORS.map(c=>'<span>'+stampHTML({cor:c.id})+c.nome.toLowerCase()+'</span>').join("")
     +'<span style="flex-basis:100%;height:0"></span>'+Object.keys(RULE_SHORT).map(n=>'<span><b style="color:var(--ink)">'+n+'</b>&nbsp;'+esc(ruleShort(n))+'</span>').join("")
-    +'<span style="flex-basis:100%;height:0"></span><span><b style="color:var(--accent)">O</b>&nbsp;fértil</span><span><b style="color:var(--accent)">X</b>&nbsp;ápice · 1 2 3 após</span><span><b style="color:var(--danger)">R</b>&nbsp;relação</span><span style="color:var(--sint)">sintomas e notas</span>';
+    +'<span style="flex-basis:100%;height:0"></span><span><b style="color:var(--accent)">O</b>&nbsp;fértil</span><span><b style="color:var(--accent)">X</b>&nbsp;ápice · 1 2 3 4 após</span><span><b style="color:var(--danger)">R</b>&nbsp;relação</span><span style="color:var(--sint)">sintomas e notas</span>';
 }
 async function editLabel(start){
   const v=await dialog({title:"Título do ciclo",text:"Como a instrutora classificou este ciclo?",input:"ex.: Ciclo fértil normal · PBI de secura",value:S.labels[start]||"",ok:"Salvar"});
@@ -1000,7 +1097,7 @@ function openDay(date){
   setFormDate(date);go("registrar");return;
   const c=cycleOf(date),lab=postLabel(c,date);
   $("#daySheet").innerHTML='<div class="sheet-h"><div><div class="muted num">Ciclo '+c.n+' · dia '+(diffDays(c.start,date)+1)+'</div><h3>'+brFull(date)+'</h3></div><button class="xbtn" data-close="dayOv" aria-label="Fechar">✕</button></div>'
-    +'<div class="result" style="margin-top:0">'+stampHTML(d,{apex:lab==="X"})+'<div class="txt"><b>'+esc(d.desc||"—")+'</b><span>'
+    +'<div class="result" style="margin-top:0">'+stampHTML(d,{apex:lab==="X",lab})+'<div class="txt"><b>'+esc(d.desc||"—")+'</b><span>'
     +[lab==="X"?"Ápice":lab?lab+"º dia após o ápice":"",d.rel?"Relação":"",d.rule?(d.rule==="LS"?"LS":"Regra "+d.rule):""].filter(Boolean).join(" · ")+'</span></div></div>'
     +((d.sintomas||[]).length?'<div class="lbl">Sintomas</div><div class="chips">'+d.sintomas.map(s=>'<span class="chip sm">'+esc(s)+'</span>').join("")+'</div>':"")
     +(d.nota?'<div class="lbl">Anotação</div><p style="margin:0">'+esc(d.nota)+'</p>':"")
@@ -1061,6 +1158,8 @@ function profFormHTML(px){
     +'<div class="fld"><label>Já teve filhos?</label>'+radio("filhos",["Não","Sim"],p.filhos)
     +'<div id="'+px+'qtdWrap" style="margin-top:8px"'+(p.filhos==="Sim"?"":" hidden")+'><input class="in num" id="'+px+'qtdFilhos" type="number" inputmode="numeric" min="1" max="20" placeholder="Quantos?" value="'+esc(p.qtdFilhos)+'" style="max-width:140px" aria-label="Quantos filhos"></div></div>'
     +'<div class="fld"><label>Situação atual</label>'+radio("situacao",["Gestante","Amamentando","Nenhum dos casos"],p.situacao)+'</div>'
+    +(px==="o_"?'<div class="fld"><label>Opções de registro</label>'+radio("opcoes",["Prontas","Personalizar"],p.opcoes||"Prontas")
+      +'<div class="hint">Prontas: as opções do método já vêm prontas. Personalizar: você também pode criar as suas (ex.: “muco elástico”). Dá para mudar depois no Perfil.</div></div>':"")
     +'<h3 class="sec">Instrutora</h3>'
     +'<div class="fld"><label for="'+px+'instrutora">Nome da instrutora</label><input class="in" id="'+px+'instrutora" value="'+esc(p.instrutora)+'"></div>'
     +'<div class="fld"><label for="'+px+'instrContato">Contato <em>· opcional</em></label><input class="in" id="'+px+'instrContato" value="'+esc(p.instrContato)+'" placeholder="WhatsApp ou e-mail"></div>'
@@ -1075,7 +1174,7 @@ function readProfForm(px){
   const v=id=>($("#"+px+id)||{}).value||"",r=n=>(document.querySelector('input[name="'+px+n+'"]:checked')||{}).value||"";
   return{...S.profile,nome:v("nome").trim(),idade:v("idade"),objetivo:r("objetivo"),filhos:r("filhos"),qtdFilhos:r("filhos")==="Sim"?v("qtdFilhos"):"",
     situacao:r("situacao"),instrutora:v("instrutora").trim(),instrContato:v("instrContato").trim(),diaAcomp:v("diaAcomp"),horaAcomp:v("horaAcomp"),
-    lembrete:$("#"+px+"lembrete").checked,horaLembrete:v("horaLembrete")||"21:00"};
+    lembrete:$("#"+px+"lembrete").checked,horaLembrete:v("horaLembrete")||"21:00",opcoes:px==="o_"?(r("opcoes")||"Prontas"):(S.profile.opcoes||"Prontas")};
 }
 function saveProfile(px){
   const p=readProfForm(px);
@@ -1084,7 +1183,7 @@ function saveProfile(px){
 }
 function renderProfile(){
   $("#profForm").innerHTML=profFormHTML("p_");bindProfForm("p_");
-  renderStarts();renderReminders();renderStoreNote();renderTheme();
+  renderStarts();renderReminders();renderStoreNote();renderTheme();renderOpts();
 }
 function renderStarts(){
   const cyc=getCycles();
@@ -1269,7 +1368,7 @@ function renderLearn(){
     +SYMBOLS.map(s=>'<div class="ref">'+stampHTML({cor:s.id==="cheia"||s.id==="borra"?"vermelho":s.id==="igual"?"amarelo":"verde",sym:s.id})+'<div><b>'+s.nome+' ('+s.ch+')</b><small>'+s.desc+'</small></div></div>').join("")
     +'<div class="ref">'+stampHTML({cor:"branco",fert:true})+'<div><b>O</b><small>dia fértil, selo branco</small></div></div>'
     +'<div class="ref">'+stampHTML({cor:"branco",fert:true},{apex:true})+'<div><b>X · Ápice</b><small>último dia da sensação mais fértil</small></div></div>'
-    +'<div class="ref"><span class="st none" style="color:var(--accent);font-family:var(--f-display);font-weight:400;font-size:1rem">1</span><div><b>1, 2, 3</b><small>dias contados após o ápice</small></div></div>'
+    +'<div class="ref"><span class="st none" style="color:var(--accent);font-family:var(--f-display);font-weight:400;font-size:1rem">1</span><div><b>1, 2, 3, 4</b><small>dias contados após o ápice, no cantinho do selo</small></div></div>'
     +'<div class="ref"><span class="st none" style="color:var(--danger)">R</span><div><b>R</b><small>dia com relação</small></div></div>';
   const rules=RULES.map(r=>'<div class="rule"><h4>'+r.t+'</h4>'+(r.txt?'<p>'+r.txt+'</p>':'<p><b>Espaçar:</b> '+r.esp+'</p><p><b>Conquistar:</b> '+r.con+'</p>')+'</div>').join("");
   const sec=(n,t,b,open)=>'<details class="lrn"'+(open?" open":"")+'><summary><small>'+n+'</small><span>'+t+'</span></summary><div class="bd">'+b+'</div></details>';
@@ -1278,10 +1377,10 @@ function renderLearn(){
   +sec("02","Como observar no dia a dia",'<ul><li>Preste atenção à <b>sensação na vulva</b> nas atividades normais: ao caminhar, sentar, levantar. Ela está seca, úmida, molhada ou escorregadia?</li><li>Observe o que aparece <b>ao se secar</b> ou na roupa íntima: nada, muco branco, muco giz, turvo, flocoso, claro.</li><li>Não é preciso exame interno. A sensação é o principal.</li><li>À noite, registre o <b>mais fértil</b> que percebeu no dia.</li><li>Descreva com suas palavras. É isso que a instrutora quer ler.</li></ul>')
   +sec("03","Cores e símbolos do gráfico",'<div class="ref-grid">'+ref+'</div>')
   +sec("04","O PBI · Padrão Básico de Infertilidade",'<p>É o padrão que se repete igual, dia após dia, nos dias inférteis antes da ovulação: <b>secura</b> (verde) ou uma <b>secreção que não muda</b> (amarelo).</p><p>Qualquer <b>mudança</b> nesse padrão é sinal de <b>possível fertilidade</b>. Reconhecer o seu PBI leva alguns ciclos, e comparar os ciclos lado a lado ajuda muito.</p>')
-  +sec("05","O ápice e a contagem 1, 2, 3",'<p>O <b>ápice</b> é o <b>último dia</b> da sensação mais fértil (escorregadia, lubrificada). Ele só é reconhecido <b>no dia seguinte</b>, quando a sensação muda. Então você volta ao dia anterior e marca <b>X</b>.</p><p>Depois do ápice contam-se <b>1, 2, 3</b>. O app faz a contagem sozinho quando você marca o X.</p>')
+  +sec("05","O ápice e a contagem 1, 2, 3, 4",'<p>O <b>ápice</b> é o <b>último dia</b> da sensação mais fértil (escorregadia, lubrificada). Ele só é reconhecido <b>no dia seguinte</b>, quando a sensação muda. Então você volta ao dia anterior e marca <b>X</b>.</p><p>Depois do ápice contam-se <b>1, 2, 3 e 4</b>. O app faz a contagem sozinho quando você marca o X, e o número aparece no cantinho do selo, junto com a cor da sensação do dia. Na Regra 4, o retorno é na manhã do 4º dia.</p>')
   +sec("06","As 4 regras",rules+'<p class="muted" style="margin-top:8px">Os detalhes de cada regra, inclusive o uso de R e LS na coluna de regras, seguem a orientação da sua instrutora.</p>')
   +sec("07","O que levar à instrutora",'<ul><li>Mudanças no seu PBI e dias em que ficou em dúvida sobre o selo.</li><li>O dia que você acha que foi o ápice.</li><li>Sangramentos fora da época da menstruação.</li><li>Estresse, doença, viagem, remédios e noites mal dormidas: podem alterar o ciclo. Anote em Sintomas.</li><li>Ciclos bem mais curtos ou longos que o habitual.</li><li>Dúvidas, assim que surgirem, na aba Instrutora.</li></ul>')
-  +sec("08","Dicas do app",'<ul><li><b>Escrever ou falar:</b> “seca, nada vejo, cólica” preenche sensação, aparência, sintomas e o selo.</li><li><b>Dias passados:</b> mude a data do registro ou toque num dia vazio do gráfico.</li><li><b>Comparar:</b> escolha quantos ciclos ver lado a lado e se quer as descrições.</li><li><b>Título do ciclo:</b> toque no nome do ciclo no gráfico para anotar a classificação da instrutora.</li><li><b>PDF:</b> escolha ciclos ou período, e se inclui dúvidas e orientações.</li><li><b>Como app no celular:</b> abra o link do gráfico no Chrome, toque em ⋮ e em <b>Adicionar à tela inicial</b>. No iPhone, no Safari: Compartilhar → <b>Adicionar à Tela de Início</b>.</li></ul>')
+  +sec("08","Dicas do app",'<ul><li><b>Suas palavras:</b> em Perfil → Opções de registro, escolha <b>Personalizar</b> para criar as suas sensações e tipos de muco (ex.: “muco elástico”), esconder as que não usa e escolher o selo de cada uma.</li><li><b>Escolher o selo:</b> toque nos quadradinhos de selo ao registrar. Se preferir escolher sempre sozinha, desligue o <b>Automático</b>.</li><li><b>Escrever ou falar:</b> “seca, nada vejo, cólica” preenche sensação, aparência, sintomas e o selo.</li><li><b>Dias passados:</b> mude a data do registro ou toque num dia vazio do gráfico.</li><li><b>Comparar:</b> escolha quantos ciclos ver lado a lado e se quer as descrições.</li><li><b>Título do ciclo:</b> toque no nome do ciclo no gráfico para anotar a classificação da instrutora.</li><li><b>PDF:</b> escolha ciclos ou período, e se inclui dúvidas e orientações.</li><li><b>Como app no celular:</b> abra o link do gráfico no Chrome, toque em ⋮ e em <b>Adicionar à tela inicial</b>. No iPhone, no Safari: Compartilhar → <b>Adicionar à Tela de Início</b>.</li></ul>')
   +'<p class="disc">Resumo para consulta. O aprendizado do método é feito com uma instrutora credenciada, e as orientações dela prevalecem.</p>';
 }
 
@@ -1290,7 +1389,7 @@ let onbStep=0,onbSlide=0;
 const SLIDES=[
   {t:"Observe durante o dia",p:"Preste atenção à <b>sensação na vulva</b> (seca, úmida, molhada, escorregadia) e ao que você <b>vê</b> ao se secar."},
   {t:"Registre à noite",p:"Escreva ou fale: <i>“seca, nada vejo”</i>. O app escolhe a <b>cor e o símbolo</b> sozinho. Você só confere.",ex:[["vermelho","cheia"],["verde","traco"],["amarelo","igual"],["branco","",1]]},
-  {t:"Compare seus ciclos",p:"O gráfico segue a folha da instrutora: cada ciclo é uma coluna. Marque o <b>X</b> no ápice e o app conta <b>1, 2, 3</b>."},
+  {t:"Compare seus ciclos",p:"O gráfico segue a folha da instrutora: cada ciclo é uma coluna. Marque o <b>X</b> no ápice e o app conta <b>1, 2, 3, 4</b>."},
   {t:"Leve tudo ao acompanhamento",p:"Anote <b>dúvidas</b> e <b>orientações</b> e gere o <b>PDF</b> do gráfico para mostrar à instrutora."}
 ];
 function onbRender(){
@@ -1320,6 +1419,7 @@ function onbFinish(){S.onboarded=true;save();$("#onb").classList.remove("show");
 function go(v){
   $$("#bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  if(v==="registrar"&&F)renderForm();
   if(v==="grafico")renderChart();
   if(v==="instrutora"){renderAcomp();renderQ();renderO()}
   if(v==="perfil")renderProfile();
@@ -1384,6 +1484,7 @@ function bindAll(){
   $("#mkNovo").onclick=()=>{F.novo=!F.novo;renderForm()};
   $("#mkApice").onclick=()=>{F.apice=!F.apice;renderForm()};
   $("#mkRel").onclick=()=>{F.rel=!F.rel;renderForm()};
+  $("#autoSelo").onclick=()=>{S.prefs.autoSelo=S.prefs.autoSelo===false;save();if(S.prefs.autoSelo&&!F.editing){F.manual=false;applySuggestion()}renderForm()};
   $("#cancelEdit").onclick=()=>setFormDate(todayISO());
   $("#saveDayBtn").onclick=saveDay;$("#delDayBtn").onclick=deleteDay;
   $("#descTg").onclick=()=>{S.prefs.desc=!descOn();save();renderChart()};
